@@ -1,0 +1,654 @@
+<!DOCTYPE html> 
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Minda Interaktif - Penentangan Mat Salleh</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(201, 75, 75, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(75, 19, 79, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            line-height: 1.3;
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.15em;
+            opacity: 0.95;
+            max-width: 900px;
+            margin: 0 auto 25px;
+            line-height: 1.7;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, #c94b4b 0%, #4b134f 100%);
+            color: white;
+            border: none;
+            padding: 15px 45px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 25px rgba(201, 75, 75, 0.4);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toggle-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .toggle-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(201, 75, 75, 0.6);
+        }
+
+        .central-hub {
+            background: linear-gradient(135deg, #c94b4b 0%, #4b134f 100%);
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            animation: fadeIn 1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .central-hub::before {
+            content: '⚔️';
+            position: absolute;
+            font-size: 15em;
+            opacity: 0.05;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            pointer-events: none;
+        }
+
+        .central-hub h2 {
+            font-size: 2.2em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .central-hub p {
+            font-size: 1.15em;
+            line-height: 1.8;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .factors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .factor-card {
+            background: white;
+            border-radius: 20px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: translateY(50px);
+            animation: slideUp 0.7s ease forwards;
+            border-top: 6px solid;
+            position: relative;
+        }
+
+        .factor-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(0,0,0,0.02) 100%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .factor-card:hover::after {
+            opacity: 1;
+        }
+
+        .factor-card:nth-child(1) { 
+            animation-delay: 0.1s; 
+            border-top-color: #e74c3c;
+        }
+        .factor-card:nth-child(2) { 
+            animation-delay: 0.2s; 
+            border-top-color: #3498db;
+        }
+        .factor-card:nth-child(3) { 
+            animation-delay: 0.3s; 
+            border-top-color: #f39c12;
+        }
+        .factor-card:nth-child(4) { 
+            animation-delay: 0.4s; 
+            border-top-color: #9b59b6;
+        }
+
+        .factor-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .factor-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.03) 0%, rgba(0,0,0,0.01) 100%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+        }
+
+        .factor-number {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .factor-card:hover .factor-number {
+            transform: rotate(360deg) scale(1.1);
+        }
+
+        .factor-card:nth-child(1) .factor-number { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+        .factor-card:nth-child(2) .factor-number { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); }
+        .factor-card:nth-child(3) .factor-number { background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); }
+        .factor-card:nth-child(4) .factor-number { background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); }
+
+        .factor-title {
+            flex: 1;
+        }
+
+        .factor-title h3 {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            line-height: 1.3;
+            transition: color 0.3s ease;
+        }
+
+        .factor-card:hover .factor-title h3 {
+            color: #1a252f;
+        }
+
+        .factor-label {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .factor-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .factor-card:hover .factor-image {
+            transform: scale(1.05);
+        }
+
+        .image-wrapper {
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.5s ease;
+        }
+
+        .factor-card.show .image-wrapper {
+            max-height: 500px;
+        }
+
+        .factor-content {
+            padding: 0 30px 30px;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .factor-card.show .factor-content {
+            max-height: 2000px;
+            opacity: 1;
+            padding: 30px;
+        }
+
+        .factor-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.02) 0%, transparent 100%);
+            transition: all 0.3s ease;
+        }
+
+        .factor-section:hover {
+            background: linear-gradient(135deg, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.01) 100%);
+            transform: translateX(5px);
+        }
+
+        .factor-section h4 {
+            font-size: 1.1em;
+            color: #34495e;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .factor-section h4::before {
+            content: "▸";
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .factor-section p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .conclusion-box {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border-radius: 20px;
+            padding: 40px;
+            color: white;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            animation: fadeIn 1s ease;
+            animation-delay: 0.5s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .conclusion-box::before {
+            content: '📜';
+            position: absolute;
+            font-size: 15em;
+            opacity: 0.05;
+            top: 50%;
+            right: -50px;
+            transform: translateY(-50%) rotate(15deg);
+            pointer-events: none;
+        }
+
+        .conclusion-box h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .conclusion-box p {
+            font-size: 1.15em;
+            line-height: 1.9;
+            text-align: justify;
+            position: relative;
+            z-index: 1;
+        }
+
+        .icon {
+            font-size: 1.2em;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .factors-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .central-hub {
+                padding: 25px;
+            }
+
+            .central-hub h2 {
+                font-size: 1.6em;
+            }
+
+            .factor-number {
+                width: 55px;
+                height: 55px;
+                font-size: 1.5em;
+            }
+
+            .factor-title h3 {
+                font-size: 1.2em;
+            }
+
+            .conclusion-box {
+                padding: 25px;
+            }
+        }
+
+        .legend {
+            text-align: center;
+            color: white;
+            margin: 30px 0;
+            font-size: 0.95em;
+            opacity: 0.85;
+            animation: fadeIn 1s ease 1s;
+            animation-fill-mode: forwards;
+            opacity: 0;
+        }
+
+        .expand-indicator {
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+            color: #7f8c8d;
+            transition: all 0.3s ease;
+        }
+
+        .factor-card.show .expand-indicator {
+            transform: translateY(-50%) rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚔️ Penentangan Mat Salleh terhadap SBUB di Sabah ⚔️</h1>
+            <p>Perjuangan menentang penjajahan British di Borneo pada akhir abad ke-19 berpunca daripada ketidakpuasan hati terhadap dasar cukai yang menindas, layanan buruk pihak SBUB, tuduhan tidak adil, serta semangat jihad mempertahankan agama dan maruah bangsa.</p>
+            <button class="toggle-btn" onclick="toggleAll()"><span style="position:relative;z-index:1;">👁️ Lihat Semua Faktor</span></button>
+        </div>
+
+        <div class="central-hub">
+            <h2>🎯 Penentangan Mat Salleh vs SBUB</h2>
+            <p>Syarikat Borneo Utara British (SBUB) menghadapi penentangan hebat daripada Mat Salleh, seorang pemimpin tempatan yang berjuang mempertahankan hak rakyat Sabah. Penentangan ini melibatkan empat faktor utama yang saling berkaitan dan akhirnya membawa kepada konflik bersenjata yang berlarutan.</p>
+        </div>
+
+        <div class="factors-grid">
+            <div class="factor-card" onclick="toggleFactor(this)">
+                <div class="factor-header">
+                    <div class="factor-number">1</div>
+                    <div class="factor-title">
+                        <div class="factor-label">Faktor Ekonomi</div>
+                        <h3>Pengenalan Cukai Baharu oleh SBUB</h3>
+                    </div>
+                    <div class="expand-indicator">▼</div>
+                </div>
+                <div class="image-wrapper">
+                    <img src="https://i.postimg.cc/BnNjf4mZ/cf6537df-fd48-47b3-889f-332d56cec0dc.png" alt="Pengenalan Cukai Baharu oleh SBUB" class="factor-image">
+                </div>
+                <div class="factor-content">
+                    <div class="factor-section">
+                        <h4><span class="icon">📌</span> Point (Isi)</h4>
+                        <p>Pengenalan pelbagai cukai baharu oleh SBUB telah membebankan rakyat dan mencetuskan kemarahan Mat Salleh serta penduduk tempatan.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">📖</span> Explanation (Huraian)</h4>
+                        <p>SBUB menghadapi masalah kewangan akibat pembinaan landasan kereta api dari Teluk Brunei ke pelabuhan Cowie dan pemasangan talian telegraf dari Labuan ke Sandakan. Bagi menampung kos projek ini, SBUB mengenakan cukai ke atas penduduk tanpa mempertimbangkan beban mereka.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">💡</span> Example (Contoh)</h4>
+                        <p>SBUB memperkenalkan cukai kepala, cukai beras, cukai lesen perahu, dan cukai barang dagangan. Selain itu, pengutip cukai bertindak menindas rakyat secara sewenang-wenangnya. Tindakan ini menyebabkan kemarahan rakyat semakin memuncak dan Mat Salleh tampil sebagai pemimpin untuk menentang kezaliman tersebut.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">🔗</span> Link (Kaitan)</h4>
+                        <p>Oleh itu, cukai berat dan penindasan pentadbiran SBUB menjadi faktor utama yang mendorong penentangan Mat Salleh terhadap penjajahan British di Sabah.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="factor-card" onclick="toggleFactor(this)">
+                <div class="factor-header">
+                    <div class="factor-number">2</div>
+                    <div class="factor-title">
+                        <div class="factor-label">Faktor Agama</div>
+                        <h3>Perjuangan Jihad</h3>
+                    </div>
+                    <div class="expand-indicator">▼</div>
+                </div>
+                <div class="image-wrapper">
+                    <img src="https://i.postimg.cc/WzSBbWCd/568c526a-5d30-4d2f-8b50-7f504ea5d906.png" alt="Perjuangan Jihad" class="factor-image">
+                </div>
+                <div class="factor-content">
+                    <div class="factor-section">
+                        <h4><span class="icon">📌</span> Point (Isi)</h4>
+                        <p>Penentangan Mat Salleh juga dipengaruhi oleh semangat jihad untuk mempertahankan agama Islam dan menentang penjajahan.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">📖</span> Explanation (Huraian)</h4>
+                        <p>Mat Salleh mendapat inspirasi daripada semangat jihad orang Sulu yang menentang penjajahan Sepanyol di selatan Filipina. Beliau melihat perjuangan menentang SBUB sebagai tanggungjawab suci mempertahankan maruah Islam dan tanah air.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">💡</span> Example (Contoh)</h4>
+                        <p>Seorang pegawai SBUB, Alexander Cook, menganggap Mat Salleh sebagai "Mahadi Baru", manakala alat kebesaran Mat Salleh turut terukir dengan lambang-lambang yang menunjukkan keinginan untuk meninggikan syiar Islam. Hal ini menyebabkan SBUB bimbang terhadap pengaruh Sulu-Islam yang kuat dalam kalangan penduduk tempatan.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">🔗</span> Link (Kaitan)</h4>
+                        <p>Maka, semangat jihad dan perjuangan agama menjadi dorongan utama Mat Salleh untuk melancarkan penentangan terhadap pemerintahan SBUB.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="factor-card" onclick="toggleFactor(this)">
+                <div class="factor-header">
+                    <div class="factor-number">3</div>
+                    <div class="factor-title">
+                        <div class="factor-label">Faktor Tuduhan</div>
+                        <h3>Peristiwa Pembunuhan Pedagang Dayak</h3>
+                    </div>
+                    <div class="expand-indicator">▼</div>
+                </div>
+                <div class="image-wrapper">
+                    <img src="https://i.postimg.cc/7LVMRF2Y/Generated-Image-October-25-2025-10-37PM.png" alt="Peristiwa Pembunuhan Pedagang Dayak" class="factor-image">
+                </div>
+                <div class="factor-content">
+                    <div class="factor-section">
+                        <h4><span class="icon">📌</span> Point (Isi)</h4>
+                        <p>Tuduhan pembunuhan dua orang pedagang Dayak telah menjadi pencetus langsung kepada konflik antara Mat Salleh dan SBUB.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">📖</span> Explanation (Huraian)</h4>
+                        <p>Pada tahun 1894, pengikut Mat Salleh telah dituduh membunuh dua orang pedagang Dayak di Sungai Sugut. SBUB menuntut agar beliau menyerahkan pengikut yang terlibat, namun Mat Salleh enggan berbuat demikian kerana mahu mempertahankan mereka daripada hukuman tidak adil.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">💡</span> Example (Contoh)</h4>
+                        <p>Keengganan Mat Salleh menyerahkan empat orang pengikutnya menyebabkan pihak SBUB menganggap beliau mencabar kuasa mereka. Hal ini menimbulkan ketegangan antara Mat Salleh dan SBUB serta menjadi punca awal penentangan bersenjata.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">🔗</span> Link (Kaitan)</h4>
+                        <p>Oleh itu, tuduhan pembunuhan pedagang Dayak telah mencetuskan konflik terbuka antara Mat Salleh dan SBUB yang akhirnya membawa kepada penentangan besar-besaran di Sabah.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="factor-card" onclick="toggleFactor(this)">
+                <div class="factor-header">
+                    <div class="factor-number">4</div>
+                    <div class="factor-title">
+                        <div class="factor-label">Faktor Maruah</div>
+                        <h3>Layanan Buruk terhadap Mat Salleh oleh SBUB</h3>
+                    </div>
+                    <div class="expand-indicator">▼</div>
+                </div>
+                <div class="image-wrapper">
+                    <img src="https://i.postimg.cc/7ZBSM38T/Generated-Image-October-25-2025-10-39PM.png" alt="Layanan Buruk terhadap Mat Salleh" class="factor-image">
+                </div>
+                <div class="factor-content">
+                    <div class="factor-section">
+                        <h4><span class="icon">📌</span> Point (Isi)</h4>
+                        <p>Sikap biadap dan layanan buruk pegawai SBUB terhadap Mat Salleh telah menjatuhkan maruahnya sebagai pemimpin tempatan.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">📖</span> Explanation (Huraian)</h4>
+                        <p>Pada 17 Ogos 1895, Mat Salleh bersama ketua-ketua tempatan dari Sugut pergi ke Buli Sim-Sim di Sandakan untuk berunding tentang masalah cukai dan tindakan pegawai SBUB yang menindas rakyat. Namun, kedatangan mereka tidak dihormati oleh pihak SBUB.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">💡</span> Example (Contoh)</h4>
+                        <p>Ketika itu, Gabenor C.V. Creagh tiada di tempatnya, dan pegawai lain tidak melayan rombongan Mat Salleh, menyebabkan mereka menunggu di muara selama dua hari. Tindakan ini dianggap menghina maruah Mat Salleh dan menimbulkan kemarahan beliau terhadap pemerintahan British.</p>
+                    </div>
+                    <div class="factor-section">
+                        <h4><span class="icon">🔗</span> Link (Kaitan)</h4>
+                        <p>Maka, layanan tidak hormat dan penghinaan terhadap Mat Salleh menjadi pencetus utama yang mempercepatkan penentangan beliau terhadap SBUB.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="conclusion-box">
+            <h2>📜 Kesimpulan</h2>
+            <p>Kesimpulannya, penentangan Mat Salleh terhadap SBUB berpunca daripada dasar dan tindakan penjajah yang menindas rakyat serta mencabar maruah pemimpin tempatan. Pengenalan cukai berat, tuduhan palsu, campur tangan terhadap urusan tempatan, dan layanan tidak hormat telah membangkitkan semangat perjuangan Mat Salleh. Penentangan ini membuktikan bahawa beliau bukan sahaja memperjuangkan hak rakyat Sabah, tetapi juga berjuang demi agama, maruah dan kebebasan bangsa daripada penjajahan.</p>
+        </div>
+
+        <div class="legend">
+            💡 Petua: Klik pada mana-mana kad untuk lihat/tutup huraian lengkap menggunakan format PEEL
+        </div>
+    </div>
+
+    <script>
+        function toggleFactor(element) {
+            const isOpen = element.classList.contains('show');
+            
+            const allCards = document.querySelectorAll('.factor-card');
+            allCards.forEach(function(card) {
+                card.classList.remove('show');
+            });
+            
+            if (!isOpen) {
+                element.classList.add('show');
+            }
+        }
+
+        function toggleAll() {
+            const allCards = document.querySelectorAll('.factor-card');
+            const btn = document.querySelector('.toggle-btn');
+            
+            const allOpen = Array.from(allCards).every(card => card.classList.contains('show'));
+            
+            if (allOpen) {
+                allCards.forEach(function(card) {
+                    card.classList.remove('show');
+                });
+                btn.innerHTML = '<span style="position:relative;z-index:1;">👁️ Lihat Semua Faktor</span>';
+            } else {
+                allCards.forEach(function(card) {
+                    card.classList.add('show');
+                });
+                btn.innerHTML = '<span style="position:relative;z-index:1;">✖️ Tutup Semua</span>';
+            }
+        }
+    </script>
+</body>
+</html>
